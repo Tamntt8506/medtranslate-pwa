@@ -361,7 +361,7 @@ async function handleMicClick(side) {
   speaker.stop();
 
   if (!isGeminiEngine()) {
-    startInstantSpeechRecognition(side);
+    await startInstantSpeechRecognition(side);
     return;
   }
 
@@ -398,7 +398,7 @@ async function handleMicClick(side) {
   }
 }
 
-function startInstantSpeechRecognition(side) {
+async function startInstantSpeechRecognition(side) {
   const sourceLang = getLanguageByCode(side === 'top' ? state.settings.langTop : state.settings.langBottom);
   const ringEl = side === 'top' ? el.ringTop : el.ringBottom;
 
@@ -408,7 +408,7 @@ function startInstantSpeechRecognition(side) {
     updateMicButtonsUI();
     ringEl.style.transform = 'scale(1.18)';
 
-    speechRecognizer.start({
+    await speechRecognizer.start({
       bcp47: sourceLang.bcp47,
       onInterim: (liveText) => {
         if (!liveText) return;
@@ -988,6 +988,7 @@ function bindEvents() {
 
 // ==================== PWA SERVICE WORKER ====================
 function registerServiceWorker() {
+  if (window.Capacitor?.isNativePlatform?.()) return;
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js').catch(() => {

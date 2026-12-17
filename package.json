@@ -1,0 +1,19 @@
+{
+  "name": "medtranslate-pwa",
+  "version": "1.3.0",
+  "private": true,
+  "description": "MedTranslate — Split-screen high-accuracy medical translator for Android & iOS",
+  "scripts": {
+    "prepare:www": "node scripts/prepare-www.mjs",
+    "patch:android": "node scripts/patch-android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "6.2.4",
+    "@capacitor-community/speech-recognition": "6.0.1",
+    "@capacitor-community/text-to-speech": "5.1.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "6.2.4",
+    "@capacitor/cli": "6.2.4"
+  }
+}

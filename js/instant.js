@@ -184,8 +184,18 @@ export async function translateTextInstant({
 }
 
 /**
- * Browser Native Speech Recognition wrapper (Chrome, Edge, Android Chrome, iOS Safari 14.5+)
+ * Unified Speech Recognizer:
+ * - Inside native Android/iOS APK (Capacitor): uses @capacitor-community/speech-recognition
+ * - Inside Mobile/Desktop Web Browser (PWA): uses Web Speech API (SpeechRecognition)
  */
+function getCapacitorSpeechPlugin() {
+  if (typeof window === 'undefined') return null;
+  if (window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.SpeechRecognition) {
+    return window.Capacitor.Plugins.SpeechRecognition;
+  }
+  return null;
+}
+
 export class BrowserSpeechRecognizer {
   constructor() {
     this.recognition = null;
@@ -195,13 +205,22 @@ export class BrowserSpeechRecognizer {
     this._resolveStop = null;
     this._rejectStop = null;
     this._manualStop = false;
+    this._capListeners = [];
+    this._usingCapacitor = false;
   }
 
   static isSupported() {
+    if (getCapacitorSpeechPlugin()) return true;
     return typeof window !== 'undefined' && Boolean(window.SpeechRecognition || window.webkitSpeechRecognition);
   }
 
-  start({ bcp47, onInterim, onAutoEnd } = {}) {
+  async start({ bcp47, onInterim, onAutoEnd } = {}) {
+    const capPlugin = getCapacitorSpeechPlugin();
+    if (capPlugin) {
+      await this._startCapacitor(capPlugin, { bcp47, onInterim, onAutoEnd });
+      return;
+    }
+
     const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SpeechRec) {
       throw new Error(
@@ -210,6 +229,7 @@ export class BrowserSpeechRecognizer {
     }
 
     this.cancel();
+    this._usingCapacitor = false;
 
     this.recognition = new SpeechRec();
     this.recognition.lang = bcp47 || 'vi-VN';
@@ -286,9 +306,99 @@ export class BrowserSpeechRecognizer {
     }
   }
 
-  stop() {
+  async _startCapacitor(capPlugin, { bcp47, onInterim, onAutoEnd }) {
+    this.cancel();
+    this._usingCapacitor = true;
+
+    const avail = await capPlugin.available().catch(() => ({ available: false }));
+    if (!avail?.available) {
+      throw new Error('Thiết bị chưa có dịch vụ nhận diện giọng nói Google. Vui lòng bật Google Voice hoặc chuyển sang chế độ Gemini AI trong Cài đặt.');
+    }
+
+    const perm = await capPlugin.checkPermissions().catch(() => ({ speechRecognition: 'prompt' }));
+    if (perm?.speechRecognition !== 'granted') {
+      const req = await capPlugin.requestPermissions().catch(() => ({ speechRecognition: 'denied' }));
+      if (req?.speechRecognition !== 'granted') {
+        throw new Error('Bạn chưa cấp quyền Micro cho ứng dụng MedTranslate.');
+      }
+    }
+
+    this.finalTranscript = '';
+    this.interimTranscript = '';
+    this.isListening = true;
+    this._manualStop = false;
+
+    const partialListener = await capPlugin.addListener('partialResults', (data) => {
+      const text = Array.isArray(data?.matches) && data.matches[0] ? String(data.matches[0]).trim() : '';
+      if (text) {
+        this.interimTranscript = text;
+        if (typeof onInterim === 'function') {
+          onInterim(text);
+        }
+      }
+    });
+
+    const stateListener = await capPlugin.addListener('listeningState', (data) => {
+      if (data?.status === 'stopped' && this.isListening && !this._manualStop) {
+        const text = (this.finalTranscript || this.interimTranscript || '').trim();
+        const resolve = this._resolveStop;
+        this._cleanup();
+        if (resolve) {
+          resolve(text);
+        } else if (typeof onAutoEnd === 'function') {
+          onAutoEnd(text, '');
+        }
+      }
+    });
+
+    this._capListeners = [partialListener, stateListener];
+
+    // Start native recognition (resolves when speech finishes if partialResults=false, or immediately on partialResults=true)
+    capPlugin
+      .start({
+        language: bcp47 || 'vi-VN',
+        maxResults: 1,
+        partialResults: true,
+        popup: false
+      })
+      .then((res) => {
+        if (Array.isArray(res?.matches) && res.matches[0]) {
+          this.finalTranscript = String(res.matches[0]).trim();
+        }
+      })
+      .catch((err) => {
+        if (!this.isListening) return;
+        const msg = err?.message || 'Lỗi nhận diện giọng nói trên thiết bị.';
+        const reject = this._rejectStop;
+        this._cleanup();
+        if (reject) {
+          reject(new Error(msg));
+        } else if (typeof onAutoEnd === 'function') {
+          onAutoEnd('', msg);
+        }
+      });
+  }
+
+  async stop() {
+    if (this._usingCapacitor) {
+      const capPlugin = getCapacitorSpeechPlugin();
+      this._manualStop = true;
+      if (capPlugin) {
+        try {
+          await capPlugin.stop();
+        } catch {
+          // Ignore stop race
+        }
+      }
+      // Small grace wait so final partialResult arrives
+      await new Promise((r) => setTimeout(r, 220));
+      const text = (this.finalTranscript || this.interimTranscript || '').trim();
+      this._cleanup();
+      return text;
+    }
+
     if (!this.isListening || !this.recognition) {
-      return Promise.resolve((this.finalTranscript + ' ' + this.interimTranscript).trim());
+      return (this.finalTranscript + ' ' + this.interimTranscript).trim();
     }
     this._manualStop = true;
     return new Promise((resolve, reject) => {
@@ -308,6 +418,12 @@ export class BrowserSpeechRecognizer {
     this._manualStop = true;
     this._resolveStop = null;
     this._rejectStop = null;
+    if (this._usingCapacitor) {
+      const capPlugin = getCapacitorSpeechPlugin();
+      if (capPlugin) {
+        capPlugin.stop().catch(() => {});
+      }
+    }
     if (this.recognition) {
       try {
         this.recognition.onend = null;
@@ -325,5 +441,15 @@ export class BrowserSpeechRecognizer {
     this.recognition = null;
     this._resolveStop = null;
     this._rejectStop = null;
+    if (this._capListeners.length > 0) {
+      this._capListeners.forEach((l) => {
+        try {
+          l?.remove?.();
+        } catch {
+          // Ignore
+        }
+      });
+      this._capListeners = [];
+    }
   }
 }

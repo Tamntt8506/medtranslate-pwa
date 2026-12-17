@@ -269,11 +269,19 @@ export class VoiceRecorder {
   }
 }
 
+function getCapacitorTTSPlugin() {
+  if (typeof window === 'undefined') return null;
+  if (window.Capacitor?.isNativePlatform?.() && window.Capacitor?.Plugins?.TextToSpeech) {
+    return window.Capacitor.Plugins.TextToSpeech;
+  }
+  return null;
+}
+
 export class SpeechPlayer {
   constructor() {
     this.voices = [];
-    this.supported = typeof window !== 'undefined' && 'speechSynthesis' in window;
-    if (this.supported) {
+    this.supported = typeof window !== 'undefined' && ('speechSynthesis' in window || Boolean(getCapacitorTTSPlugin()));
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
       this._loadVoices();
       if (typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
         window.speechSynthesis.onvoiceschanged = () => this._loadVoices();
@@ -290,7 +298,12 @@ export class SpeechPlayer {
   }
 
   stop() {
-    if (!this.supported) return;
+    const capTTS = getCapacitorTTSPlugin();
+    if (capTTS) {
+      capTTS.stop().catch(() => {});
+      return;
+    }
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     try {
       window.speechSynthesis.cancel();
     } catch {
@@ -299,7 +312,32 @@ export class SpeechPlayer {
   }
 
   speak(text, bcp47, { rate = 0.95, onStart, onEnd } = {}) {
-    if (!this.supported || !text) {
+    if (!text) {
+      if (onEnd) onEnd();
+      return;
+    }
+
+    const capTTS = getCapacitorTTSPlugin();
+    if (capTTS) {
+      this.stop();
+      if (onStart) onStart();
+      capTTS
+        .speak({
+          text,
+          lang: bcp47 || 'en-US',
+          rate: Number(rate) || 0.95,
+          pitch: 1.0,
+          volume: 1.0,
+          category: 'ambient'
+        })
+        .catch(() => {})
+        .finally(() => {
+          if (onEnd) onEnd();
+        });
+      return;
+    }
+
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       if (onEnd) onEnd();
       return;
     }
