@@ -642,28 +642,38 @@ function closeModal(modalEl) {
   modalEl.classList.add('hidden');
 }
 
+function normalizeSearchText(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd');
+}
+
 // Language Picker
 function openLanguageModal(side) {
   state.langPickerTarget = side;
   el.langModalTitle.textContent =
-    side === 'top' ? 'Chọn ngôn ngữ — Phía trên' : 'Chọn ngôn ngữ — Phía dưới';
+    side === 'top'
+      ? `Chọn ngôn ngữ — Phía trên (${LANGUAGES.length})`
+      : `Chọn ngôn ngữ — Phía dưới (${LANGUAGES.length})`;
   el.langSearchInput.value = '';
   renderLanguageList('');
   openModal(el.langModal);
 }
 
 function renderLanguageList(query) {
-  const q = query.trim().toLowerCase();
+  const q = normalizeSearchText(query.trim());
   const currentCode =
     state.langPickerTarget === 'top' ? state.settings.langTop : state.settings.langBottom;
 
   const filtered = LANGUAGES.filter(
     (l) =>
       !q ||
-      l.nameVi.toLowerCase().includes(q) ||
-      l.nativeName.toLowerCase().includes(q) ||
-      l.englishName.toLowerCase().includes(q) ||
-      l.code.toLowerCase().includes(q)
+      normalizeSearchText(l.nameVi).includes(q) ||
+      normalizeSearchText(l.nativeName).includes(q) ||
+      normalizeSearchText(l.englishName).includes(q) ||
+      normalizeSearchText(l.code).includes(q)
   );
 
   el.langList.innerHTML = '';

@@ -7,7 +7,7 @@
 - **Giao diện chia đôi màn hình**:
   - Nửa trên xoay ngược 180° để đặt điện thoại giữa bàn khi bác sĩ và bệnh nhân giao tiếp đối diện.
   - Có nút bật/tắt xoay 180° ngay giữa màn hình để chuyển sang kiểu cùng chiều bất cứ lúc nào.
-- **Mỗi bên có Micro riêng & Nút chọn ngôn ngữ riêng**: Hỗ trợ 18 ngôn ngữ phổ biến (Việt, Anh, Trung, Nhật, Hàn, Pháp, Đức, Tây Ban Nha, Nga, Thái, Khmer, Lào, Indonesia, Ả Rập, Bồ Đào Nha, Ý, Hindi).
+- **Mỗi bên có Micro riêng & Nút chọn ngôn ngữ riêng**: Hỗ trợ **58 ngôn ngữ** phổ biến toàn cầu (Đông Nam Á, Châu Á, Châu Âu, Trung Đông, Châu Mỹ, Châu Phi) kèm tìm kiếm không dấu cực nhanh.
 - **Chế độ Chuẩn Y Khoa (mặc định BẬT)**:
   - Sử dụng chuẩn thuật ngữ WHO / ICD-10 / SNOMED-CT / Bộ Y tế, giữ nguyên tuyệt đối tên thuốc, liều lượng (`mg`, `mL`, `IU`), đường dùng và triệu chứng.
   - **Dịch ngược kiểm chứng (Back-Translation)** giúp người nói xác minh độ chính xác 100%.
