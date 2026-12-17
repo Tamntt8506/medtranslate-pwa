@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="100%" stop-color="#0284c7"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <!-- Split screen subtle divider -->
+  <line x1="72" y1="256" x2="440" y2="256" stroke="rgba(255,255,255,0.28)" stroke-width="6" stroke-dasharray="14 14"/>
+  <!-- Medical cross badge in center -->
+  <circle cx="256" cy="256" r="108" fill="#ffffff"/>
+  <rect x="230" y="190" width="52" height="132" rx="14" fill="#0f766e"/>
+  <rect x="190" y="230" width="132" height="52" rx="14" fill="#0f766e"/>
+  <!-- Top & bottom speech wave accents -->
+  <path d="M196 106 Q256 78 316 106" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" opacity="0.9"/>
+  <path d="M222 132 Q256 116 290 132" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.75"/>
+  <path d="M196 406 Q256 434 316 406" fill="none" stroke="#ffffff" stroke-width="16" stroke-linecap="round" opacity="0.9"/>
+  <path d="M222 380 Q256 396 290 380" fill="none" stroke="#ffffff" stroke-width="14" stroke-linecap="round" opacity="0.75"/>
+</svg>

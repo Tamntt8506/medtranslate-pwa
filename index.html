@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MedTranslate — Dịch Ngôn Ngữ Chuẩn Y Khoa</title>
+  <meta name="description" content="Ứng dụng dịch ngôn ngữ chuẩn y khoa chia đôi màn hình cho iPhone và Android." />
+
+  <!-- PWA & Mobile Meta Tags (Android + iPhone) -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0f766e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MedTranslate" />
+  <link rel="apple-touch-icon" href="./icons/icon-512.png" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+
+    <!-- ==================== TOP PANE (SIDE B - ĐỐI DIỆN / BỆNH NHÂN) ==================== -->
+    <section class="pane pane-top flipped" id="paneTop" aria-label="Màn hình phía trên">
+      <div class="pane-header">
+        <button class="lang-btn" id="langBtnTop" type="button" aria-label="Chọn ngôn ngữ phía trên">
+          <span class="lang-flag" id="flagTop">🇺🇸</span>
+          <span class="lang-label" id="langNameTop">English</span>
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <div class="pane-status" id="statusTop"></div>
+
+        <div class="pane-mini-actions">
+          <button class="icon-btn" id="speakBtnTop" type="button" title="Đọc lại bản dịch" aria-label="Đọc lại âm thanh" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+          <button class="icon-btn" id="typeBtnTop" type="button" title="Nhập văn bản" aria-label="Nhập văn bản phía trên">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="pane-content" id="contentTop">
+        <div class="empty-hint" id="emptyTop">Tap mic to speak...</div>
+        <div class="text-block hidden" id="textBlockTop">
+          <div class="primary-text" id="primaryTop"></div>
+          <div class="secondary-text" id="secondaryTop"></div>
+          <div class="back-translation hidden" id="backTransTop"></div>
+          <div class="clinical-alert hidden" id="alertTop"></div>
+          <div class="medical-terms hidden" id="termsTop"></div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="mic-wrap">
+          <div class="mic-pulse-ring" id="ringTop"></div>
+          <button class="mic-btn mic-top" id="micBtnTop" type="button" aria-label="Micro phía trên">
+            <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+            <svg class="stop-icon hidden" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="6" width="12" height="12" rx="2.5"/>
+            </svg>
+          </button>
+        </div>
+        <span class="mic-caption" id="micCaptionTop">Tap to speak</span>
+      </div>
+    </section>
+
+    <!-- ==================== CENTER DIVIDER CONTROL BAR ==================== -->
+    <nav class="center-bar" aria-label="Thanh điều khiển trung tâm">
+      <button class="mode-pill active" id="medicalToggleBtn" type="button" title="Bật/tắt chế độ thuật ngữ chuẩn Y khoa">
+        <span class="med-cross" aria-hidden="true">+</span>
+        <span id="medicalModeLabel">Chuẩn Y Khoa</span>
+      </button>
+
+      <div class="center-actions">
+        <button class="bar-btn active" id="flipToggleBtn" type="button" title="Xoay 180° nửa trên (đối diện / cùng chiều)" aria-label="Xoay 180 độ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+
+        <button class="bar-btn" id="swapLangBtn" type="button" title="Đổi ngôn ngữ 2 bên" aria-label="Đổi ngôn ngữ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 16 4 4 4-4"/><path d="M7 20V4"/><path d="m21 8-4-4-4 4"/><path d="M17 4v16"/></svg>
+        </button>
+
+        <button class="bar-btn" id="phrasesBtn" type="button" title="Mẫu câu y khoa & Lịch sử" aria-label="Mẫu câu y khoa và lịch sử">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="14" y2="15"/></svg>
+        </button>
+
+        <button class="bar-btn" id="settingsBtn" type="button" title="Cài đặt Gemini API & Ứng dụng" aria-label="Cài đặt">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span class="badge-dot hidden" id="apiAlertDot"></span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ==================== BOTTOM PANE (SIDE A - BÁC SĨ / BẠN) ==================== -->
+    <section class="pane pane-bottom" id="paneBottom" aria-label="Màn hình phía dưới">
+      <div class="pane-header">
+        <button class="lang-btn" id="langBtnBottom" type="button" aria-label="Chọn ngôn ngữ phía dưới">
+          <span class="lang-flag" id="flagBottom">🇻🇳</span>
+          <span class="lang-label" id="langNameBottom">Tiếng Việt</span>
+          <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+
+        <div class="pane-status" id="statusBottom"></div>
+
+        <div class="pane-mini-actions">
+          <button class="icon-btn" id="speakBtnBottom" type="button" title="Đọc lại bản dịch" aria-label="Đọc lại âm thanh" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+          <button class="icon-btn" id="typeBtnBottom" type="button" title="Nhập văn bản" aria-label="Nhập văn bản phía dưới">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 8h.01M10 8h.01M14 8h.01M18 8h.01M8 12h.01M12 12h.01M16 12h.01M7 16h10"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="pane-content" id="contentBottom">
+        <div class="empty-hint" id="emptyBottom">Nhấn micro để nói...</div>
+        <div class="text-block hidden" id="textBlockBottom">
+          <div class="primary-text" id="primaryBottom"></div>
+          <div class="secondary-text" id="secondaryBottom"></div>
+          <div class="back-translation hidden" id="backTransBottom"></div>
+          <div class="clinical-alert hidden" id="alertBottom"></div>
+          <div class="medical-terms hidden" id="termsBottom"></div>
+        </div>
+      </div>
+
+      <div class="pane-footer">
+        <div class="mic-wrap">
+          <div class="mic-pulse-ring" id="ringBottom"></div>
+          <button class="mic-btn mic-bottom" id="micBtnBottom" type="button" aria-label="Micro phía dưới">
+            <svg class="mic-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+            <svg class="stop-icon hidden" viewBox="0 0 24 24" fill="currentColor">
+              <rect x="6" y="6" width="12" height="12" rx="2.5"/>
+            </svg>
+          </button>
+        </div>
+        <span class="mic-caption" id="micCaptionBottom">Nhấn để nói</span>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- ==================== MODAL: CHỌN NGÔN NGỮ ==================== -->
+  <div class="modal-backdrop hidden" id="langModal" role="dialog" aria-modal="true" aria-labelledby="langModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="langModalTitle">Chọn ngôn ngữ</h2>
+        <button class="close-btn" data-close="langModal" type="button" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-search-wrap">
+        <input type="search" id="langSearchInput" class="input-field" placeholder="Tìm ngôn ngữ (VD: English, Nhật, Hàn...)" autocomplete="off" />
+      </div>
+      <div class="lang-list" id="langList"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: NHẬP VĂN BẢN ==================== -->
+  <div class="modal-backdrop hidden" id="typeModal" role="dialog" aria-modal="true" aria-labelledby="typeModalTitle">
+    <div class="modal-sheet modal-compact">
+      <div class="modal-header">
+        <h2 id="typeModalTitle">Nhập nội dung cần dịch</h2>
+        <button class="close-btn" data-close="typeModal" type="button" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="field-hint" id="typeDirectionHint"></p>
+        <textarea id="typeTextarea" class="textarea-field" rows="4" placeholder="Nhập câu cần dịch (hỗ trợ tên thuốc, liều lượng, triệu chứng...)"></textarea>
+        <div class="modal-footer-actions">
+          <button class="btn-secondary" data-close="typeModal" type="button">Hủy</button>
+          <button class="btn-primary" id="submitTypeBtn" type="button">Dịch ngay</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: MẪU CÂU Y KHOA & LỊCH SỬ ==================== -->
+  <div class="modal-backdrop hidden" id="phrasesModal" role="dialog" aria-modal="true" aria-labelledby="phrasesModalTitle">
+    <div class="modal-sheet modal-tall">
+      <div class="modal-header">
+        <h2 id="phrasesModalTitle">Hỗ trợ Lâm sàng</h2>
+        <button class="close-btn" data-close="phrasesModal" type="button" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="tabs-bar">
+        <button class="tab-btn active" id="tabPhrases" type="button">Mẫu câu Y khoa</button>
+        <button class="tab-btn" id="tabHistory" type="button">Lịch sử (<span id="historyCount">0</span>)</button>
+      </div>
+      <div class="modal-body scrollable-body">
+        <div id="phrasesTabPanel">
+          <p class="field-hint">Chạm vào câu bất kỳ để dịch ngay từ phía dưới sang phía trên:</p>
+          <div id="phrasesList"></div>
+        </div>
+        <div id="historyTabPanel" class="hidden">
+          <div class="history-toolbar">
+            <span class="field-hint">Các lượt hội thoại gần đây trên thiết bị</span>
+            <button class="btn-text-danger" id="clearHistoryBtn" type="button">Xóa lịch sử</button>
+          </div>
+          <div id="historyList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: CÀI ĐẶT ==================== -->
+  <div class="modal-backdrop hidden" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-sheet modal-tall">
+      <div class="modal-header">
+        <h2 id="settingsModalTitle">Cài đặt MedTranslate</h2>
+        <button class="close-btn" data-close="settingsModal" type="button" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="modal-body scrollable-body">
+        <div class="setting-group">
+          <label class="setting-label" for="engineSelect">Công cụ dịch thuật</label>
+          <select id="engineSelect" class="input-field select-field">
+            <option value="instant">⚡ Dùng ngay — Miễn phí (Không cần API Key)</option>
+            <option value="gemini">🩺 Gemini AI — Chuẩn Y khoa chuyên sâu (Dùng API Key)</option>
+          </select>
+          <p class="field-hint" id="engineDescHint">Dùng được ngay không cần cấu hình. Chọn Gemini AI nếu bạn muốn độ chính xác thuật ngữ y khoa và nhận diện giọng nói chuyên sâu nhất.</p>
+        </div>
+
+        <div id="geminiConfigBox" class="gemini-config-box hidden">
+          <div class="setting-group">
+            <label class="setting-label" for="apiKeyInput">Gemini API Key (Mã khóa Google AI Studio)</label>
+            <div class="input-row">
+              <input type="password" id="apiKeyInput" class="input-field" placeholder="Dán mã bắt đầu bằng AIzaSy..." autocomplete="off" spellcheck="false" />
+              <button class="btn-outline" id="toggleKeyVisBtn" type="button">Hiện</button>
+            </div>
+            <div class="key-actions-row">
+              <button class="btn-outline btn-sm" id="testApiBtn" type="button">Kiểm tra kết nối</button>
+              <a class="link-subtle" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer">Lấy Gemini API Key miễn phí ↗</a>
+            </div>
+            <p class="api-test-status hidden" id="apiTestStatus"></p>
+            <p class="field-hint">API Key là mã khóa cá nhân từ Google AI Studio, chỉ lưu cục bộ ngay trên điện thoại của bạn.</p>
+          </div>
+
+          <div class="setting-group" style="margin-bottom:0;">
+            <label class="setting-label" for="modelSelect">Mô hình AI (Gemini)</label>
+            <select id="modelSelect" class="input-field select-field"></select>
+          </div>
+        </div>
+
+        <div class="setting-group setting-toggle-row">
+          <div>
+            <div class="setting-label">Tự động đọc bản dịch (TTS)</div>
+            <div class="field-hint">Tự phát giọng nói sang ngôn ngữ đích ngay khi dịch xong</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autoSpeakToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label" for="speechRateSelect">Tốc độ giọng đọc</label>
+          <select id="speechRateSelect" class="input-field select-field">
+            <option value="0.8">Chậm &amp; Rõ (0.8x - khuyên dùng cho bệnh nhân)</option>
+            <option value="0.95">Tiêu chuẩn (0.95x)</option>
+            <option value="1.1">Nhanh hơn (1.1x)</option>
+          </select>
+        </div>
+
+        <div class="setting-group setting-toggle-row">
+          <div>
+            <div class="setting-label">Dịch ngược kiểm chứng (Back-Translation)</div>
+            <div class="field-hint">Hiển thị nghĩa dịch ngược trên phía người nói để xác minh độ chính xác 100%</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="backTransToggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-group info-card">
+          <div class="info-card-title">📱 Cài đặt thành App trên iPhone &amp; Android</div>
+          <ul class="info-list">
+            <li><strong>iPhone (Safari):</strong> Mở link HTTPS → nhấn nút <strong>Chia sẻ (Share)</strong> → chọn <strong>Thêm vào MH chính (Add to Home Screen)</strong>.</li>
+            <li><strong>Android (Chrome):</strong> Nhấn biểu tượng <strong>⋮</strong> → chọn <strong>Cài đặt ứng dụng / Thêm vào màn hình chính</strong>.</li>
+          </ul>
+          <button class="btn-primary hidden" id="pwaInstallBtn" type="button" style="margin-top:8px; width:100%;">Cài ứng dụng lên màn hình chính</button>
+        </div>
+
+        <div class="disclaimer-box">
+          <strong>Lưu ý Y khoa:</strong> MedTranslate là công cụ hỗ trợ giao tiếp song ngữ ứng dụng AI chuẩn thuật ngữ y khoa. Luôn xác nhận lại liều dùng thuốc, tiền sử dị ứng và các chỉ số quan trọng trong trường hợp lâm sàng khẩn cấp.
+        </div>
+
+        <div class="modal-footer-actions" style="margin-top:14px;">
+          <button class="btn-primary" id="saveSettingsBtn" type="button" style="width:100%;">Lưu cài đặt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
