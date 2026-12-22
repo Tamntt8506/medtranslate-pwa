@@ -199,7 +199,7 @@ body {
   min-height: 0;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
-  padding: 10px 4px;
+  padding: 6px 2px;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -212,7 +212,7 @@ body {
 .empty-hint {
   text-align: center;
   color: var(--slate-500);
-  font-size: 1rem;
+  font-size: 0.96rem;
   font-weight: 500;
   opacity: 0.78;
   padding: 8px 16px;
@@ -222,13 +222,13 @@ body {
 .text-block {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 5px;
 }
 
 .primary-text {
-  font-size: clamp(1.18rem, 4.4vw, 1.55rem);
+  font-size: clamp(1.04rem, 3.8vw, 1.32rem);
   font-weight: 600;
-  line-height: 1.38;
+  line-height: 1.34;
   color: var(--slate-900);
   word-break: break-word;
 }
