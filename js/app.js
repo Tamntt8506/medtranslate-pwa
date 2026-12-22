@@ -998,6 +998,34 @@ function registerServiceWorker() {
   }
 }
 
+// ==================== SCREEN WAKE LOCK (KEEP AWAKE DURING CONSULTATION) ====================
+let wakeLockSentinel = null;
+async function requestScreenWakeLock() {
+  if (!('wakeLock' in navigator)) return;
+  try {
+    if (document.visibilityState === 'visible' && !wakeLockSentinel) {
+      wakeLockSentinel = await navigator.wakeLock.request('screen');
+      wakeLockSentinel.addEventListener('release', () => {
+        wakeLockSentinel = null;
+      });
+    }
+  } catch {
+    // Ignore if unsupported or battery saver blocks wake lock
+  }
+}
+
+function setupWakeLock() {
+  if (!('wakeLock' in navigator)) return;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      requestScreenWakeLock();
+    }
+  });
+  // Request on first user interaction as well (some mobile browsers require a gesture)
+  window.addEventListener('pointerdown', requestScreenWakeLock, { once: true });
+  requestScreenWakeLock();
+}
+
 // ==================== INIT ====================
 function init() {
   populateModelSelect();
@@ -1007,6 +1035,7 @@ function init() {
   renderPane('bottom');
   updateMicButtonsUI();
   registerServiceWorker();
+  setupWakeLock();
 }
 
 init();

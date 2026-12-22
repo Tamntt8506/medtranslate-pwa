@@ -3,8 +3,12 @@ name: Build Android APK
 on:
   push:
     branches: [ main ]
-    paths-ignore:
-      - 'README.md'
+    paths:
+      - 'package.json'
+      - 'capacitor.config.json'
+      - 'scripts/**'
+      - 'icons/**'
+      - '.github/workflows/build-apk.yml'
   workflow_dispatch:
 
 permissions:
