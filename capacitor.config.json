@@ -3,7 +3,12 @@
   "appName": "MedTranslate",
   "webDir": "www",
   "server": {
-    "androidScheme": "https"
+    "url": "https://tamntt8506.github.io/medtranslate-pwa/",
+    "androidScheme": "https",
+    "errorPath": "index.html",
+    "allowNavigation": [
+      "tamntt8506.github.io"
+    ]
   },
   "android": {
     "allowMixedContent": false,

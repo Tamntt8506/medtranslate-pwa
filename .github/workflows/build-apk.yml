@@ -66,8 +66,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           TAG="latest"
-          TITLE="MedTranslate Android APK (Bản mới nhất)"
-          NOTES="Tải trực tiếp file **MedTranslate.apk** bên dưới để cài đặt ứng dụng Dịch chuẩn Y khoa lên điện thoại Android (58 ngôn ngữ, chia đôi màn hình, hỗ trợ nhận diện giọng nói & đọc âm thanh gốc của Android)."
+          TITLE="MedTranslate Android APK (Cài 1 lần — Tự động cập nhật)"
+          NOTES="Chỉ cần tải và cài đặt file **MedTranslate.apk** đúng **1 lần duy nhất** trên điện thoại Android. Mọi cập nhật giao diện, ngôn ngữ và tính năng mới sau này sẽ tự động đồng bộ từ GitHub Pages mỗi khi mở app — không cần tải lại file APK mới."
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/MedTranslate.apk --clobber
             gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
